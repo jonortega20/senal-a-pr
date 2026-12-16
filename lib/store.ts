@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { EMPTY, type State } from "./state";
 
 const KEY = "demo:state";
@@ -46,10 +47,11 @@ export async function readState(): Promise<State> {
 }
 
 export async function updateState(change: (state: State) => State): Promise<State> {
-  for (let attempt = 0; attempt < 10; attempt++) {
+  for (let attempt = 0; attempt < 20; attempt++) {
     const before = await readRaw();
     const next = change(before ? JSON.parse(before) : EMPTY);
     if (await swap(before, JSON.stringify(next))) return next;
+    await sleep(Math.random() * 100);
   }
   throw new Error("demasiadas escrituras a la vez");
 }
