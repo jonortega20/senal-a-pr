@@ -1,0 +1,17 @@
+{
+  "env": {
+    "DEMO_PHASE": "dev",
+    "DEMO_EVENT_URL": "https://<proyecto>.vercel.app",
+    "DEMO_EVENT_TOKEN": "<token>"
+  },
+  "hooks": {
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node ~/demo-hook.mjs prompt" }] }],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "node ~/demo-hook.mjs tool" }]
+      }
+    ],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "node ~/demo-hook.mjs stop" }] }]
+  }
+}

@@ -1,0 +1,43 @@
+# De la señal a la PR, en directo
+
+Web pública que se abre desde un QR y enseña cómo avanza un flujo de diseño y desarrollo hecho con Claude Code.
+
+- **Diseño**: repetición acelerada de un trabajo real. Los pasos están en `data/design-steps.json` y aparecen según los segundos que han pasado desde que arrancó.
+- **Desarrollo**: en vivo. Los hooks de Claude Code publican lo que hace la sesión con frases seguras (ver `hooks/`).
+
+## Dónde está cada cosa
+
+| Archivo | Qué hace |
+| --- | --- |
+| `app/page.tsx` | La página. Aquí va el diseño |
+| `lib/timeline.ts` | Qué se ve en cada momento, los textos de estado y los tiempos por fase |
+| `lib/state.ts` | El formato del estado y de los eventos |
+| `lib/store.ts` | Upstash Redis, o memoria en local |
+| `app/api/` | `GET /api/state`, `POST /api/events`, `POST /api/reset` |
+| `hooks/` | El hook de Claude Code y cómo instalarlo |
+
+## En local
+
+```bash
+pnpm install
+echo "DEMO_EVENT_TOKEN=prueba" > .env.local
+pnpm dev
+pnpm test
+```
+
+Sin las variables de Upstash el estado vive en memoria y se pierde al parar el servidor.
+
+## Cambiar el estado a mano
+
+Con `DEMO_EVENT_URL` y `DEMO_EVENT_TOKEN` en la terminal:
+
+```bash
+# Volver a cero
+curl -X POST "$DEMO_EVENT_URL/api/reset" -H "Authorization: Bearer $DEMO_EVENT_TOKEN"
+
+# Pasar a un estado: design_running | waiting_review | dev_running | done
+curl -X POST "$DEMO_EVENT_URL/api/events" -H "Authorization: Bearer $DEMO_EVENT_TOKEN" \
+  -H 'Content-Type: application/json' -d '{"phase":"dev","kind":"status","status":"done"}'
+```
+
+El inicio de cada fase se fija la primera vez. Para repetir el replay de diseño hay que pasar por el reset.
