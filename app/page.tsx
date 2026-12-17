@@ -134,6 +134,17 @@ function StatusIcon({ status }: { status: Status }) {
   );
 }
 
+function ClockIcon() {
+  return (
+    <svg className="icon" viewBox="0 0 16 16" aria-hidden>
+      <g fill="none" stroke="var(--t3)" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="8" cy="8" r="6" />
+        <path d="M8 5v3l2 1.5" />
+      </g>
+    </svg>
+  );
+}
+
 function PrIcon({ ready }: { ready: boolean }) {
   return (
     <svg className="icon" viewBox="0 0 16 16" aria-hidden style={{ color: ready ? "var(--green)" : "var(--t3)" }}>
@@ -215,7 +226,7 @@ function EntryIcon({ entry }: { entry: Entry }) {
 const replaySteps = design.steps.filter((step) => step.offset !== null);
 const realDuration = design.run.realDuration.split(" (")[0];
 
-function Header({ online }: { online: boolean | null }) {
+function Header({ online, done = false }: { online: boolean | null; done?: boolean }) {
   return (
     <>
       <nav className="crumbs">
@@ -223,7 +234,7 @@ function Header({ online }: { online: boolean | null }) {
         <Chevron />
         <span>De la señal a la PR</span>
         {online !== null && (
-          <span className={`live${online ? "" : " live-off"}`}>
+          <span className={`live${online ? "" : " live-off"}${done ? " live-done" : ""}`}>
             <span className="live-dot" />
             {online ? "En directo" : "Reconectando…"}
           </span>
@@ -261,7 +272,7 @@ export default function Page() {
 
   return (
     <main className="page">
-      <Header online={online} />
+      <Header online={online} done={state.status === "done"} />
 
       <dl className="props">
         <div aria-live="polite">
@@ -274,6 +285,7 @@ export default function Page() {
         <div>
           <dt>Diseño</dt>
           <dd className="num">
+            <ClockIcon />
             <span>
               {total.design !== null
                 ? duration(total.design)
@@ -291,6 +303,7 @@ export default function Page() {
         <div>
           <dt>Desarrollo</dt>
           <dd className="num">
+            <ClockIcon />
             <span>{total.dev !== null ? duration(total.dev) : devStart ? stopwatch(now - devStart) : "—"}</span>
           </dd>
         </div>
@@ -305,7 +318,10 @@ export default function Page() {
                 </span>
               </>
             ) : (
-              <span className="muted">Sin abrir</span>
+              <>
+                <PrIcon ready={false} />
+                <span className="muted">Sin abrir</span>
+              </>
             )}
           </dd>
         </div>
@@ -328,7 +344,14 @@ export default function Page() {
           <h2>Actividad</h2>
           {designStart && (
             <p>
-              Diseño: {realDuration} en 8 min · Desarrollo en directo
+              Diseño: {realDuration} en 8 min ·{" "}
+              {state.status === "done" ? (
+                <>
+                  Desarrollo: <span className="num">{duration(total.dev)}</span>
+                </>
+              ) : (
+                "Desarrollo en directo"
+              )}
             </p>
           )}
         </header>
@@ -360,8 +383,8 @@ export default function Page() {
                     <EntryIcon entry={entry} />
                     <div className="entry-body">
                       <p className="entry-title">{entry.title}</p>
-                      <p className="entry-meta num">
-                        <span className={isLatest ? "is-now" : undefined}>{when}</span>
+                      <p className="entry-meta">
+                        <span className={isLatest ? "is-now num" : "num"}>{when}</span>
                       </p>
                     </div>
                   </li>
@@ -371,10 +394,10 @@ export default function Page() {
                   <EntryIcon entry={entry} />
                   <div className="entry-body">
                     <p className="entry-title">{entry.title}</p>
-                    <p className="entry-meta num">
+                    <p className="entry-meta">
                       <span className="entry-agent">{entry.agent}</span>
-                      <span>{when}</span>
-                      {isLatest && <span className="is-now">ahora</span>}
+                      <span className="num">{when}</span>
+                      {isLatest && now - entry.at < 30_000 && <span className="is-now">ahora</span>}
                     </p>
                     {entry.detail && <p className="entry-detail">{entry.detail}</p>}
                     {entry.lines && entry.lines.length > 0 && (

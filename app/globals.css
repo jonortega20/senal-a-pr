@@ -134,6 +134,10 @@ ul {
   animation: pulse 2s ease-out infinite;
 }
 
+.live-done .live-dot {
+  animation: none;
+}
+
 .live-off .live-dot {
   background: var(--t4);
   animation: none;
@@ -171,10 +175,10 @@ ul {
 }
 
 .issue-order {
-  margin-top: 8px;
+  margin-top: 12px;
   font-size: 14px;
   line-height: 22px;
-  color: var(--t3);
+  color: var(--t2);
   text-wrap: pretty;
 }
 
@@ -379,6 +383,9 @@ ul {
   height: 20px;
   border-radius: 50%;
   background: var(--bg);
+}
+
+.avatar {
   box-shadow: 0 0 0 4px var(--bg);
 }
 
@@ -431,19 +438,20 @@ ul {
 
 /* System events are one discreet line: title and time side by side. */
 .entry-compact .entry-body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 8px;
+  padding-top: 1px;
 }
 
 .entry-compact .entry-title {
+  display: inline;
   font-size: 14px;
+  font-weight: 400;
   color: var(--t2);
 }
 
 .entry-compact .entry-meta {
-  margin-top: 0;
+  display: inline-flex;
+  margin: 0 0 0 8px;
+  vertical-align: baseline;
 }
 
 .entry-detail {
@@ -481,9 +489,13 @@ ul {
 
 .entry-images {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: 1fr;
   gap: 8px;
   margin-top: 8px;
+}
+
+.entry-images:empty {
+  display: none;
 }
 
 .entry-images a {
@@ -493,7 +505,8 @@ ul {
 .entry-images img {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: auto;
+  max-height: 320px;
   object-fit: cover;
   object-position: top left;
   border: 1px solid var(--line);
@@ -517,7 +530,6 @@ ul {
 }
 
 .entry-title.shimmer {
-  font-size: 15px;
   background: linear-gradient(90deg, var(--t3) 0%, var(--t1) 50%, var(--t3) 100%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
@@ -548,9 +560,10 @@ ul {
     padding: 56px 0 32px;
   }
   .issue h1 {
-    font-size: 28px;
-    line-height: 34px;
-    letter-spacing: -0.6px;
+    font-size: 24px;
+    line-height: 32px;
+    letter-spacing: -0.4px;
+    text-wrap: balance;
   }
   .issue-order {
     font-size: 15px;
