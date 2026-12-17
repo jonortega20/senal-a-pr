@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { applyEvent, EMPTY, MAX_EVENTS, parseEvent } from "../lib/state.ts";
-import { buildTimeline, isQuiet, phaseDurations } from "../lib/timeline.ts";
+import { buildTimeline, holdUntilReplayEnds, isQuiet, phaseDurations } from "../lib/timeline.ts";
 
 const at = (seconds) => new Date(Date.UTC(2026, 11, 17, 10, 0, seconds)).toISOString();
 const play = (...events) =>
@@ -67,7 +67,7 @@ test("el replay enseña solo los pasos y líneas cuyo momento ha pasado", () => 
       .map((entry) => [entry.key, entry.lines]);
   assert.deepEqual(see(5), [["a", ["a1"]]]);
   assert.deepEqual(see(17), [["a", ["a1", "a2"]]]);
-  assert.deepEqual(see(18), [["b", []], ["a", ["a1", "a2"]]]);
+  assert.deepEqual(see(18), [["a", ["a1", "a2"]], ["b", []]]);
   assert.deepEqual(buildTimeline(EMPTY, steps, Date.now()), []);
 });
 
@@ -75,4 +75,34 @@ test("a los 90 segundos sin eventos de desarrollo avisa de que sigue trabajando"
   const state = play([0, status("dev_running")], [30, { phase: "dev", kind: "action", title: "t" }]);
   assert.equal(isQuiet(state, Date.parse(at(119))), false);
   assert.equal(isQuiet(state, Date.parse(at(121))), true);
+});
+
+test("la historia va de lo más antiguo a lo último, como un chat", () => {
+  const state = play([0, status("design_running", "design")]);
+  const keys = buildTimeline(state, steps, Date.parse(at(20))).map((entry) => entry.key);
+  assert.deepEqual(keys, ["e0", "a", "b"]);
+});
+
+test("la PR que llega antes de que acabe el replay espera al último paso", () => {
+  const state = play(
+    [0, status("design_running", "design")],
+    [10, { phase: "design", kind: "pr", pr: { number: 7, state: "draft" } }],
+    [11, status("waiting_review", "design")],
+  );
+  const during = holdUntilReplayEnds(state, steps, Date.parse(at(15)));
+  assert.equal(during.status, "design_running");
+  assert.equal(during.pr, null);
+  assert.deepEqual(during.events.map((event) => event.id), ["e0"]);
+
+  const after = holdUntilReplayEnds(state, steps, Date.parse(at(18)));
+  assert.equal(after.status, "waiting_review");
+  assert.deepEqual(after.pr, { number: 7, state: "draft" });
+  const keys = buildTimeline(after, steps, Date.parse(at(18))).map((entry) => entry.key);
+  assert.deepEqual(keys, ["e0", "a", "b", "e1", "e2"]);
+  assert.equal(phaseDurations(after).design, 18_000);
+});
+
+test("la PR que llega después del replay no se toca", () => {
+  const state = play([0, status("design_running", "design")], [30, status("waiting_review", "design")]);
+  assert.equal(holdUntilReplayEnds(state, steps, Date.parse(at(40))).events[1].ts, at(30));
 });

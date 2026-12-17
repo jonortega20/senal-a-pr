@@ -3,7 +3,7 @@
     "id": "tellme-results-out",
     "title": "Lo que responde TellMe se queda atrapado en el chat",
     "realDuration": "3 h 54 min (15:24 a 19:18)",
-    "replayDuration": 480,
+    "replayDuration": 600,
     "order": "Bajo cada respuesta de TellMe que lleva una tabla, y en la cabecera del panel lateral de tablas, botones para copiar con formato y descargar en Excel. El test mira también cómo sale el archivo."
   },
   "steps": [
@@ -16,221 +16,221 @@
       "summary": "Propuesta del Product Radar: «Lo que responde TellMe se queda atrapado en el chat».",
       "lines": [
         {
-          "offset": 4,
+          "offset": 6,
           "text": "Alcance: copiar y descargar la tabla, en el chat y en el panel lateral"
         },
         {
-          "offset": 8,
+          "offset": 11,
           "text": "Fuera: PDF de la conversación y envío a Slack, Teams o email (solo se analiza)"
         },
         {
-          "offset": 12,
+          "offset": 17,
           "text": "Comprobaciones: plugin, conectores, sesión de staging y entorno de vídeo"
         }
       ]
     },
     {
       "id": "branch",
-      "offset": 18,
+      "offset": 25,
       "realTime": "15:25",
       "agent": "prototype-start",
       "title": "Rama y cerebro del proyecto",
       "summary": "Rama de prototipo desde main en su propio worktree y una página de Notion que se actualiza en cada paso.",
       "lines": [
         {
-          "offset": 22,
+          "offset": 31,
           "text": "Rama prototype/tellme-results-out creada desde main"
         },
         {
-          "offset": 26,
+          "offset": 36,
           "text": "Servidor de desarrollo propio en el puerto 5186"
         }
       ]
     },
     {
       "id": "spec",
-      "offset": 34,
+      "offset": 48,
       "realTime": "15:33",
       "agent": "Product Radar",
       "title": "Spec del problema",
       "summary": "14 clientes pidieron sacar una tabla de TellMe a Excel en un mes. Chocan con tres muros.",
       "lines": [
         {
-          "offset": 40,
+          "offset": 56,
           "text": "Muro 1: no hay archivo («no puedo generar el archivo desde este chat»)"
         },
         {
-          "offset": 48,
+          "offset": 67,
           "text": "Muro 2: el archivo no es la tabla (salen los movimientos de debajo, o se corta en las primeras filas)"
         },
         {
-          "offset": 56,
+          "offset": 78,
           "text": "Muro 3: al pegar en Excel se rompe (una sola columna, importes como texto)"
         },
         {
-          "offset": 64,
+          "offset": 90,
           "text": "Hoy ni el chat ni el panel de vistas tienen un control para sacar una tabla"
         }
       ]
     },
     {
       "id": "personas",
-      "offset": 74,
+      "offset": 104,
       "realTime": "15:35",
       "agent": "prototype-user-research",
       "title": "Personas del problema",
       "summary": "Tres perfiles construidos sobre los arquetipos de tesorería y las señales reales del radar.",
       "lines": [
         {
-          "offset": 78,
+          "offset": 109,
           "text": "Lucía, operadora de tesorería que trabaja con listas"
         },
         {
-          "offset": 82,
+          "offset": 115,
           "text": "Javier, controller que reenvía las tablas a dirección"
         },
         {
-          "offset": 86,
+          "offset": 120,
           "text": "Marta, responsable implantando Embat en su empresa"
         }
       ]
     },
     {
       "id": "discovery",
-      "offset": 94,
+      "offset": 132,
       "realTime": "15:38",
       "agent": "synthetic-interviewee × 3",
       "title": "Entrevistas en profundidad",
       "summary": "Tres entrevistas en paralelo, a ciegas entre ellas.",
       "lines": [
         {
-          "offset": 102,
+          "offset": 143,
           "text": "Coinciden: encontrar la tabla es rápido, sacarla está roto"
         },
         {
-          "offset": 110,
+          "offset": 154,
           "text": "Coinciden: lo peor es un archivo cortado sin avisar"
         },
         {
-          "offset": 118,
+          "offset": 165,
           "text": "Coinciden: la salida tiene que estar en la propia tabla"
         },
         {
-          "offset": 126,
+          "offset": 176,
           "text": "Se separan: el controller quiere la tabla agregada con totales; quien calcula, filas planas"
         }
       ]
     },
     {
       "id": "verdict",
-      "offset": 138,
+      "offset": 193,
       "realTime": "15:41",
       "agent": "product-discovery",
       "title": "Veredicto: Build narrower",
       "summary": "Confianza moderada. Sacar del chat la tabla tal cual, en Excel y copiada con formato. No la conversación.",
       "lines": [
         {
-          "offset": 146,
+          "offset": 204,
           "text": "Evidencia: 14 clientes en el radar y dos hilos de feedback"
         },
         {
-          "offset": 154,
+          "offset": 216,
           "text": "Tensión: producto ya declinó descargar conversaciones; queda para el reto de canal"
         }
       ]
     },
     {
       "id": "experience",
-      "offset": 166,
+      "offset": 232,
       "realTime": "15:44",
       "agent": "ux-designer",
       "title": "Experiencia",
       "summary": "Copiar y descargar bajo cada tabla y en la cabecera del panel. Todas las filas de detrás, con el número dicho.",
       "lines": [
         {
-          "offset": 172,
+          "offset": 241,
           "text": "La primera hoja es la tabla tal como se ve; la segunda dice qué es y cuándo se exportó"
         },
         {
-          "offset": 180,
+          "offset": 252,
           "text": "Mientras se traen las filas: «Cargando las 229 filas…»"
         },
         {
-          "offset": 188,
+          "offset": 263,
           "text": "Confirmación en palabras: «229 filas descargadas»"
         }
       ]
     },
     {
       "id": "ux-critic",
-      "offset": 198,
+      "offset": 277,
       "realTime": "17:56",
       "agent": "ux-critic",
       "title": "Crítica de UX: suspende y luego aprueba",
       "summary": "Ronda 1 suspendida con 6 hallazgos en el mapa de estados; ronda 2 aprobada.",
       "lines": [
         {
-          "offset": 204,
+          "offset": 286,
           "text": "Ronda 1: estados sin salida (copia bloqueada, filas que fallan)"
         },
         {
-          "offset": 212,
+          "offset": 297,
           "text": "Arreglado: Reintentar, Descargar en su lugar, y volver a la tabla"
         },
         {
-          "offset": 220,
+          "offset": 308,
           "text": "Arreglado: el panel ya tiene todas las filas, así que sobra el estado de carga"
         },
         {
-          "offset": 228,
+          "offset": 319,
           "text": "Ronda 2: aprobada, 9 acciones revisadas"
         }
       ]
     },
     {
       "id": "channels",
-      "offset": 238,
+      "offset": 333,
       "realTime": "17:58",
       "agent": "ux-designer + personas",
       "title": "Reto de canal",
       "summary": "¿Debe vivir esto en la interfaz, en Slack, en Teams o en el email?",
       "lines": [
         {
-          "offset": 246,
+          "offset": 344,
           "text": "Copiar y descargar viven en la tabla, dentro de la app"
         },
         {
-          "offset": 254,
+          "offset": 356,
           "text": "Slack, Teams, email y MCP mantienen su Excel, que debe ser el mismo archivo"
         },
         {
-          "offset": 262,
+          "offset": 367,
           "text": "Enviar desde la tabla no se construye: las tres personas prefieren descargar y adjuntar"
         }
       ]
     },
     {
       "id": "interface",
-      "offset": 274,
+      "offset": 384,
       "realTime": "18:30",
       "agent": "ui-designer",
       "title": "Interfaz",
       "summary": "Botones de icono bajo las tablas del chat (con marco, paginadas y markdown) y en la cabecera del panel lateral.",
       "lines": [
         {
-          "offset": 282,
+          "offset": 395,
           "text": "Un único generador para el Excel y para lo copiado"
         },
         {
-          "offset": 290,
+          "offset": 406,
           "text": "Importes como número con los decimales de cada divisa; fechas como fecha"
         },
         {
-          "offset": 298,
+          "offset": 417,
           "text": "Copiar pega en Excel por columnas y en un email como tabla"
         },
         {
-          "offset": 306,
+          "offset": 428,
           "text": "Textos en inglés, español y alemán"
         }
       ],
@@ -240,66 +240,66 @@
     },
     {
       "id": "ui-critic",
-      "offset": 318,
+      "offset": 445,
       "realTime": "18:45",
       "agent": "ui-critic + ux-writer",
       "title": "Crítica de UI y revisión de textos",
       "summary": "El crítico mide la pantalla renderizada; el redactor revisa cada texto en los tres idiomas.",
       "lines": [
         {
-          "offset": 326,
+          "offset": 456,
           "text": "Hallazgo: el separador de la cabecera no estaba centrado con los botones; corregido"
         },
         {
-          "offset": 334,
+          "offset": 468,
           "text": "Hallazgo: los toasts en alemán no cabían en el ancho del aviso; acortados"
         },
         {
-          "offset": 342,
+          "offset": 479,
           "text": "Textos: «archivo» y no «fichero»; «Compañías» como dice el glosario"
         }
       ]
     },
     {
       "id": "corner-cases",
-      "offset": 354,
+      "offset": 496,
       "realTime": "19:10",
       "agent": "corner-cases",
       "title": "Casos límite",
       "summary": "13 casos sembrados en las dos superficies para intentar romper la interfaz.",
       "lines": [
         {
-          "offset": 362,
+          "offset": 507,
           "text": "Sin filas: los botones no aparecen"
         },
         {
-          "offset": 370,
+          "offset": 518,
           "text": "Varias divisas: JPY sin decimales, KWD con tres, libras con su símbolo"
         },
         {
-          "offset": 378,
+          "offset": 529,
           "text": "5.000 filas: la descarga trae las 50 páginas"
         },
         {
-          "offset": 386,
+          "offset": 540,
           "text": "Filas que fallan: aviso con Reintentar"
         }
       ]
     },
     {
       "id": "delivery",
-      "offset": 398,
+      "offset": 557,
       "realTime": "19:17",
       "agent": "Charlie",
       "title": "Entrega",
       "summary": "Commit de la funcionalidad y página de Notion completa, con capturas.",
       "lines": [
         {
-          "offset": 406,
+          "offset": 568,
           "text": "Commit: copy and download TellMe tables, with their corner cases"
         },
         {
-          "offset": 414,
+          "offset": 580,
           "text": "Preparando la PR para desarrollo…"
         }
       ],

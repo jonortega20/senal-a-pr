@@ -17,7 +17,7 @@ El mismo script sirve para las dos sesiones. Solo cambia `DEMO_PHASE`: `design` 
 - **El primer prompt de la sesión arranca la fase.** No mandes ninguno de prueba: abre la sesión, mira `/hooks` y espera a tu turno.
 - Cada sesión arranca la fase una sola vez. Después de un reset, abre una sesión nueva.
 - No abras otra sesión en el mismo checkout durante la demo: su primer prompt volvería a cambiar el estado.
-- En diseño, abrir la PR en draft pasa la web a «Esperando revisión de diseño» aunque queden pasos del replay. El último sale a los 6 min 54 s.
+- En diseño, la PR en draft pasa la web a «Esperando revisión de diseño», pero nunca antes de que acabe el replay: el último paso sale a los 9 min 40 s. Si la abres antes, la web la guarda y la enseña justo después de ese paso.
 - Los nombres de archivo y la primera línea de cada commit se ven en público.
 - Claude Code solo avisa de los comandos que acaban bien: unos tests que fallan no salen en la web.
 

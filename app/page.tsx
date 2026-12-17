@@ -1,9 +1,9 @@
 "use client";
 
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import design from "@/data/design-steps.json";
 import type { State, Status } from "@/lib/state";
-import { buildTimeline, type Entry, isQuiet, phaseDurations } from "@/lib/timeline";
+import { buildTimeline, type Entry, holdUntilReplayEnds, phaseDurations } from "@/lib/timeline";
 
 const POLL_MS = 2000;
 
@@ -65,6 +65,56 @@ function useDemo() {
   }, []);
 
   return { state, online, now };
+}
+
+/**
+ * Like a chat: while the reader is at the bottom, the page follows what's new. Someone who scrolled
+ * up to read stays where they are and gets a button to jump to the latest.
+ */
+function useFollow(ready: boolean) {
+  const following = useRef(true);
+  const [behind, setBehind] = useState(false);
+
+  useEffect(() => {
+    if (!ready) return;
+    const root = document.documentElement;
+    const toBottom = (smooth: boolean) => {
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: root.scrollHeight, behavior: smooth && !still ? "smooth" : "auto" });
+    };
+    const onScroll = () => {
+      following.current = root.scrollHeight - (window.scrollY + window.innerHeight) < 160;
+      if (following.current) setBehind(false);
+    };
+    // The first measure is the page as it loads: someone arriving mid-demo starts at the top.
+    let first = true;
+    let height = root.scrollHeight;
+    const observer = new ResizeObserver(() => {
+      const grew = root.scrollHeight > height;
+      height = root.scrollHeight;
+      if (first) {
+        first = false;
+        onScroll();
+        return;
+      }
+      if (!grew) return;
+      if (following.current) toBottom(true);
+      else setBehind(true);
+    });
+    observer.observe(document.body);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [ready]);
+
+  const jump = () => {
+    following.current = true;
+    setBehind(false);
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+  };
+  return { behind, jump };
 }
 
 function duration(ms: number | null) {
@@ -225,6 +275,7 @@ function EntryIcon({ entry }: { entry: Entry }) {
 
 const replaySteps = design.steps.filter((step) => step.offset !== null);
 const realDuration = design.run.realDuration.split(" (")[0];
+const replayMinutes = Math.round(design.run.replayDuration / 60);
 
 function Header({ online, done = false }: { online: boolean | null; done?: boolean }) {
   return (
@@ -250,7 +301,10 @@ function Header({ online, done = false }: { online: boolean | null; done?: boole
 }
 
 export default function Page() {
-  const { state, online, now } = useDemo();
+  const { state: raw, online, now } = useDemo();
+  const { behind, jump } = useFollow(raw !== null);
+  // Whatever arrives before the replay ends waits for its last step (lib/timeline).
+  const state = raw && holdUntilReplayEnds(raw, design.steps, now);
 
   if (!state)
     return (
@@ -267,8 +321,8 @@ export default function Page() {
   const shownSteps = designStart
     ? replaySteps.filter((step) => designStart + (step.offset ?? 0) * 1000 <= now).length
     : 0;
-  const quiet = isQuiet(state, now);
-  const latest = quiet ? null : timeline[0]?.key;
+  const working = state.status === "design_running" || state.status === "dev_running";
+  const latest = timeline.at(-1)?.key;
 
   return (
     <main className="page">
@@ -344,7 +398,7 @@ export default function Page() {
           <h2>Actividad</h2>
           {designStart && (
             <p>
-              Diseño: {realDuration} en 8 min ·{" "}
+              Diseño: {realDuration} en {replayMinutes} min ·{" "}
               {state.status === "done" ? (
                 <>
                   Desarrollo: <span className="num">{duration(total.dev)}</span>
@@ -364,16 +418,6 @@ export default function Page() {
           </div>
         ) : (
           <ol className="feed">
-            {quiet && (
-              <li className="entry entry-compact">
-                <span className="glyph">
-                  <span className="spinner" aria-hidden />
-                </span>
-                <div className="entry-body">
-                  <p className="entry-title shimmer">Claude está trabajando…</p>
-                </div>
-              </li>
-            )}
             {timeline.map((entry) => {
               const isLatest = entry.key === latest;
               const when = entry.realTime ? `${entry.realTime} real` : relative(now - entry.at);
@@ -426,9 +470,28 @@ export default function Page() {
                 </li>
               );
             })}
+            {working && (
+              <li className="entry entry-compact">
+                <span className="glyph">
+                  <span className="spinner" aria-hidden />
+                </span>
+                <div className="entry-body">
+                  <p className="entry-title shimmer">Claude está trabajando…</p>
+                </div>
+              </li>
+            )}
           </ol>
         )}
       </section>
+
+      {behind && (
+        <button type="button" className="jump" onClick={jump}>
+          Ver lo último
+          <svg className="icon" viewBox="0 0 16 16" aria-hidden>
+            <path d="M8 3.5v9M4 8.5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      )}
 
       <footer className="foot">mad.builders café · AI Founders Week</footer>
     </main>

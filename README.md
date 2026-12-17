@@ -40,6 +40,8 @@ node scripts/ensayo.mjs diseno    # o paso a paso: reset · diseno · revision �
 
 Contra la web pública, con `DEMO_EVENT_URL` y `DEMO_EVENT_TOKEN` puestos. Acaba siempre con `reset`.
 
+La web no cierra el diseño hasta que acaba el replay (9 min 40 s): lo que llegue antes, `revision` incluida, espera y sale después del último paso.
+
 En local, `?avance=300` adelanta el reloj 300 s para ver el replay de diseño sin esperar. En producción no hace nada.
 
 ## Cambiar el estado a mano

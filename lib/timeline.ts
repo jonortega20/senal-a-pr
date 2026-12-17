@@ -74,8 +74,46 @@ export function buildTimeline(state: State, steps: Step[], now: number): Entry[]
     detail: event.detail,
   }));
 
-  // Reversed before the stable sort so that, at the same time, the last one published wins.
-  return [...replay, ...live].reverse().sort((a, b) => b.at - a.at);
+  // Oldest first, like a chat. At the same moment the start goes first, then the replay, then live
+  // events in the order they were published (the sort is stable).
+  const rank = (entry: Entry) => (entry.status === "design_running" ? 0 : entry.kind === "step" ? 1 : 2);
+  return [...replay, ...live].sort((a, b) => a.at - b.at || rank(a) - rank(b));
+}
+
+/** When the last step and line of the replay play, in ms; null before the design starts. */
+export function replayEnd(state: State, steps: Step[]): number | null {
+  if (!state.designStartedAt) return null;
+  const offsets = steps.flatMap((step) =>
+    step.offset === null ? [] : [step.offset, ...(step.lines ?? []).map((line) => line.offset)],
+  );
+  return Date.parse(state.designStartedAt) + Math.max(0, ...offsets) * 1000;
+}
+
+/**
+ * The design never ends on the page before its replay does. Whatever arrives earlier (the draft PR,
+ * the review, even development) waits, and then shows right after the last step, in its order.
+ */
+export function holdUntilReplayEnds(state: State, steps: Step[], now: number): State {
+  const end = replayEnd(state, steps);
+  if (end === null) return state;
+  const isStart = (event: DemoEvent) => event.kind === "status" && event.status === "design_running";
+  const early = (event: DemoEvent) => !isStart(event) && Date.parse(event.ts) < end;
+
+  if (now < end)
+    return {
+      ...state,
+      status: "design_running",
+      devStartedAt: null,
+      pr: null,
+      events: state.events.filter((event) => !early(event)),
+    };
+
+  const endIso = new Date(end).toISOString();
+  return {
+    ...state,
+    devStartedAt: state.devStartedAt && Date.parse(state.devStartedAt) < end ? endIso : state.devStartedAt,
+    events: state.events.map((event) => (early(event) ? { ...event, ts: endIso } : event)),
+  };
 }
 
 /** Development has gone quiet: the page says Claude is still working instead of inventing steps. */
