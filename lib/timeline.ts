@@ -1,4 +1,4 @@
-import type { DemoEvent, Phase, State, Status } from "./state";
+import type { DemoEvent, EventInput, Phase, State, Status } from "./state";
 
 export type Step = {
   id: string;
@@ -15,6 +15,10 @@ export type Entry = {
   key: string;
   at: number;
   phase: Phase;
+  /** "step" is a replayed design step; the rest are live events. */
+  kind: "step" | EventInput["kind"];
+  status?: Status;
+  images?: string[];
   title: string;
   detail?: string;
   agent?: string;
@@ -35,7 +39,7 @@ const QUIET_MS = 90_000;
 const eventTitle = (event: DemoEvent) =>
   event.title ??
   (event.status && STATUS_LABEL[event.status]) ??
-  (event.pr?.state === "ready" ? "PR lista para revisión" : "PR en draft abierta");
+  (event.pr?.state === "ready" ? "PR lista para revisión" : "PR abierta en borrador");
 
 export function buildTimeline(state: State, steps: Step[], now: number): Entry[] {
   const start = state.designStartedAt ? Date.parse(state.designStartedAt) : Infinity;
@@ -49,6 +53,8 @@ export function buildTimeline(state: State, steps: Step[], now: number): Entry[]
         key: step.id,
         at: start + step.offset * 1000,
         phase: "design",
+        kind: "step",
+        images: step.images,
         title: step.title,
         detail: step.summary,
         agent: step.agent,
@@ -62,6 +68,8 @@ export function buildTimeline(state: State, steps: Step[], now: number): Entry[]
     key: event.id,
     at: Date.parse(event.ts),
     phase: event.phase,
+    kind: event.kind,
+    status: event.status,
     title: eventTitle(event),
     detail: event.detail,
   }));

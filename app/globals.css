@@ -1,0 +1,584 @@
+/* Linear's dark theme: near-black canvas, hairline borders, three greys of text, colour only for state. */
+:root {
+  --bg: #08090a;
+  --surface: #0f1011;
+  --raised: #141516;
+  --line: #1f2023;
+  --line-strong: #2a2c30;
+  --t1: #f7f8f8;
+  --t2: #d0d6e0;
+  --t3: #8a8f98;
+  --t4: #62666d;
+  --yellow: #f2c94c;
+  --green: #4cb782;
+  --indigo: #5e6ad2;
+  --accent: #5c92fe;
+  --radius: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--t2);
+  font-family: var(--font-sans), "Inter", system-ui, sans-serif;
+  font-feature-settings: "cv01", "ss03";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+/* Times and durations: Inter with tabular figures, never a monospace. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--t3);
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: block;
+}
+
+/* ---------- Frame ---------- */
+
+.page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px 20px 48px;
+}
+
+.connecting {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--t3);
+  font-size: 14px;
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  font-size: 13px;
+  color: var(--t3);
+}
+
+.crumbs > span:nth-child(3) {
+  color: var(--t2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chevron {
+  width: 12px;
+  height: 12px;
+  color: var(--t4);
+  flex: none;
+}
+
+.live {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--t2);
+  white-space: nowrap;
+  flex: none;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s ease-out infinite;
+}
+
+.live-off .live-dot {
+  background: var(--t4);
+  animation: none;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(76, 183, 130, 0.45);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px rgba(76, 183, 130, 0);
+  }
+}
+
+/* ---------- Issue header ---------- */
+
+.issue {
+  padding: 24px 0 24px;
+}
+
+.issue-id {
+  font-size: 13px;
+  color: var(--t3);
+  margin-bottom: 8px;
+}
+
+.issue h1 {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  color: var(--t1);
+  text-wrap: pretty;
+}
+
+.issue-order {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--t3);
+  text-wrap: pretty;
+}
+
+/* ---------- Properties: label/value rows, like Linear's issue sidebar ---------- */
+
+.props {
+  display: grid;
+  padding: 4px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.props > div {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 12px;
+}
+
+.props dt {
+  font-size: 13px;
+  color: var(--t3);
+}
+
+.props dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--t1);
+  white-space: nowrap;
+}
+
+.props dd > span:not(.meter) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.props dd .muted {
+  font-weight: 400;
+}
+
+.meter {
+  width: 40px;
+  height: 4px;
+  flex: none;
+  border-radius: 2px;
+  background: var(--line-strong);
+  overflow: hidden;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  background: var(--yellow);
+  border-radius: inherit;
+  transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Result ---------- */
+
+.result .icon {
+  margin-top: 2px;
+}
+
+.result {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.result h2 {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--t1);
+}
+
+.result p {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--t3);
+}
+
+/* ---------- Activity ---------- */
+
+.activity {
+  margin-top: 32px;
+}
+
+.activity > header {
+  padding-bottom: 12px;
+}
+
+.activity h2 {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--t1);
+}
+
+.activity > header p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--t3);
+  text-wrap: balance;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 56px 0;
+  text-align: center;
+}
+
+.empty .icon {
+  width: 20px;
+  height: 20px;
+  margin-bottom: 8px;
+}
+
+.empty p {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--t1);
+}
+
+.empty span {
+  font-size: 13px;
+  color: var(--t3);
+}
+
+/* One rail, one column: the history only reads top to bottom. 2 px centred on x = 10 stays sharp at 1x and 3x. */
+.feed {
+  position: relative;
+  padding-top: 8px;
+}
+
+.feed::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 0;
+  left: 9px;
+  width: 2px;
+  background: var(--line);
+}
+
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 12px;
+  padding-bottom: 24px;
+  animation: enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.entry-compact {
+  padding-bottom: 16px;
+}
+
+.entry:last-child {
+  padding-bottom: 0;
+}
+
+.entry:last-child::after {
+  /* Hides the rail below the oldest item. */
+  content: "";
+  position: absolute;
+  top: 20px;
+  bottom: 0;
+  left: 8px;
+  width: 4px;
+  background: var(--bg);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.avatar,
+.glyph {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 0 4px var(--bg);
+}
+
+.avatar {
+  --h: 220;
+  background: hsl(var(--h) 22% 22%);
+  color: hsl(var(--h) 60% 82%);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.2px;
+}
+
+.avatar-accent {
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+}
+
+.entry-body {
+  min-width: 0;
+}
+
+.entry-title {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--t1);
+}
+
+.entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--t3);
+}
+
+.entry-meta > span + span::before {
+  content: "·";
+  margin: 0 6px;
+  color: var(--t4);
+}
+
+.entry-meta > .is-now {
+  color: var(--t1);
+}
+
+/* System events are one discreet line: title and time side by side. */
+.entry-compact .entry-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+}
+
+.entry-compact .entry-title {
+  font-size: 14px;
+  color: var(--t2);
+}
+
+.entry-compact .entry-meta {
+  margin-top: 0;
+}
+
+.entry-detail {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--t2);
+  text-wrap: pretty;
+}
+
+.entry-lines {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.entry-lines li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--t3);
+  animation: enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.entry-lines li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 10px;
+  width: 4px;
+  height: 1px;
+  background: var(--t4);
+}
+
+.entry-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.entry-images a {
+  display: block;
+}
+
+.entry-images img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top left;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  border-top-color: var(--t2);
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.entry-title.shimmer {
+  font-size: 15px;
+  background: linear-gradient(90deg, var(--t3) 0%, var(--t1) 50%, var(--t3) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.foot {
+  margin-top: 56px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--t4);
+}
+
+@media (min-width: 720px) {
+  .page {
+    padding: 24px 32px 80px;
+  }
+  .issue {
+    padding: 56px 0 32px;
+  }
+  .issue h1 {
+    font-size: 28px;
+    line-height: 34px;
+    letter-spacing: -0.6px;
+  }
+  .issue-order {
+    font-size: 15px;
+    line-height: 24px;
+  }
+  .props {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0;
+  }
+  .props > div {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+  .props > div + div {
+    border-left: 1px solid var(--line);
+  }
+  .props dt {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

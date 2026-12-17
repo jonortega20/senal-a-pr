@@ -9,7 +9,9 @@ Web pública que se abre desde un QR y enseña cómo avanza un flujo de diseño 
 
 | Archivo | Qué hace |
 | --- | --- |
-| `app/page.tsx` | La página. Aquí va el diseño |
+| `app/page.tsx`, `app/globals.css` | La página, con el aspecto de Linear: cabecera de issue, propiedades y un histórico lineal |
+| `public/steps/` | Capturas de los pasos de diseño (`{nombre}.webp`, el nombre de `images` en `data/design-steps.json`). Si falta una, no se pinta |
+| `scripts/ensayo.mjs` | Lleva la web por todos los estados sin sesiones de Claude Code |
 | `lib/timeline.ts` | Qué se ve en cada momento, los textos de estado y los tiempos por fase |
 | `lib/state.ts` | El formato del estado y de los eventos |
 | `lib/store.ts` | Upstash Redis, o memoria en local |
@@ -26,6 +28,19 @@ pnpm test
 ```
 
 Sin las variables de Upstash el estado vive en memoria y se pierde al parar el servidor.
+
+## Ensayar sin sesiones
+
+Con `pnpm dev` arrancado, en otra terminal:
+
+```bash
+node scripts/ensayo.mjs todo      # reset, diseño, revisión, desarrollo y fin, con unos segundos entre cada uno
+node scripts/ensayo.mjs diseno    # o paso a paso: reset · diseno · revision · desarrollo · fin
+```
+
+Contra la web pública, con `DEMO_EVENT_URL` y `DEMO_EVENT_TOKEN` puestos. Acaba siempre con `reset`.
+
+En local, `?avance=300` adelanta el reloj 300 s para ver el replay de diseño sin esperar. En producción no hace nada.
 
 ## Cambiar el estado a mano
 

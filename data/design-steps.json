@@ -235,8 +235,7 @@
         }
       ],
       "images": [
-        "1-tabla-con-marco",
-        "5-panel-lateral-y-toast-descargado"
+        "1-tabla-con-marco"
       ]
     },
     {
@@ -285,9 +284,6 @@
           "offset": 386,
           "text": "Filas que fallan: aviso con Reintentar"
         }
-      ],
-      "images": [
-        "6-contenido-del-excel"
       ]
     },
     {
@@ -308,7 +304,7 @@
         }
       ],
       "images": [
-        "3-tabla-paginada-y-toast-copiado",
+        "3-tabla-paginada",
         "4-tabla-markdown"
       ]
     },
